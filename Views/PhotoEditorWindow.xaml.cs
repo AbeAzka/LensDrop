@@ -57,7 +57,10 @@ namespace LensDrop.Views
             TxtContrastVal.Text = $"{Math.Round(_workingSettings.Contrast * 100)}%";
             TxtSaturationVal.Text = $"{Math.Round(_workingSettings.Saturation * 100)}%";
             TxtQualityVal.Text = $"{_workingSettings.JpegQuality}%";
-            TxtTransformInfo.Text = $"Rotasi: {_workingSettings.RotationDegrees}° | Flip: {(_workingSettings.FlipHorizontal ? "Ya" : "Tidak")} | Preset: {_workingSettings.PresetName}";
+            string flipLabel = _workingSettings.FlipHorizontal
+                ? LanguageManager.Get("YesText")
+                : LanguageManager.Get("NoText");
+            TxtTransformInfo.Text = LanguageManager.Get("EditorTransformFormat", _workingSettings.RotationDegrees, flipLabel, _workingSettings.PresetName);
         }
 
         private void RefreshPreview()
@@ -82,7 +85,7 @@ namespace LensDrop.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Gagal memuat pratinjau gambar:{ex.Message}", "Editor Foto", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(LanguageManager.Get("DlgPreviewError", ex.Message), LanguageManager.Get("EditorHeaderBadge"), MessageBoxButton.OK, MessageBoxImage.Warning);
             }
         }
 

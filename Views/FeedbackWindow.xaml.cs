@@ -25,18 +25,23 @@ namespace LensDrop.Views
             string message = TxtFeedbackMessage.Text.Trim();
             if (string.IsNullOrWhiteSpace(message))
             {
-                MessageBox.Show("Silakan tulis detail pesan feedback terlebih dahulu.", "Pesan Kosong", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(
+                    LanguageManager.Get("DlgFeedbackEmptyMsg"),
+                    LanguageManager.Get("DlgFeedbackEmptyTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
                 return;
             }
 
-            string category = (CmbFeedbackCategory.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Umum";
+            string category = (CmbFeedbackCategory.SelectedItem as ComboBoxItem)?.Content?.ToString()
+                ?? LanguageManager.Get("FeedbackCategoryGeneral");
             string contact = TxtSenderContact.Text.Trim();
             string diag = ChkIncludeDiagInfo.IsChecked == true
                 ? $"LensDrop Studio v0.2.0 | OS: {Environment.OSVersion}"
-                : "Tidak disertakan";
+                : LanguageManager.Get("FeedbackDiagNotIncluded");
 
             BtnSendFeedback.IsEnabled = false;
-            BtnSendFeedback.Content = "Mengirim...";
+            BtnSendFeedback.Content = LanguageManager.Get("BtnSendingFeedback");
 
             // 1. Simpan salinan lokal di %AppData%\LensDrop\feedback_history.log
             try
@@ -72,16 +77,19 @@ namespace LensDrop.Views
 
             if (sentOnline)
             {
-                MessageBox.Show("Terima kasih! Feedback Anda berhasil dikirim ke tim Indodev Studio.", "Feedback Terkirim", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(
+                    LanguageManager.Get("DlgFeedbackSentMsg"),
+                    LanguageManager.Get("DlgFeedbackSentTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
                 DialogResult = true;
                 Close();
                 return;
             }
 
-            // Fallback: buka email client atau salin ke clipboard agar user tidak kehilangan pesan
             var fallbackChoice = MessageBox.Show(
-                "Feedback Anda telah disimpan secara lokal. Ingin langsung mengirimkannya melalui aplikasi Email default ke Indodev Studio?",
-                "Kirim via Email",
+                LanguageManager.Get("DlgFeedbackEmailMsg"),
+                LanguageManager.Get("DlgFeedbackEmailTitle"),
                 MessageBoxButton.YesNo,
                 MessageBoxImage.Question
             );
@@ -89,7 +97,7 @@ namespace LensDrop.Views
             if (fallbackChoice == MessageBoxResult.Yes)
             {
                 string subject = Uri.EscapeDataString($"[LensDrop v0.2 Feedback] {category}");
-                string body = Uri.EscapeDataString($"Pengirim: {contact} Kategori: {category} Info Sistem: {diag} Pesan: {message}");
+                string body = Uri.EscapeDataString($"Sender: {contact}\nCategory: {category}\nSystem Info: {diag}\nMessage: {message}");
                 Process.Start(new ProcessStartInfo
                 {
                     FileName = $"mailto:hi@indodevstudio.my.id?subject={subject}&body={body}",

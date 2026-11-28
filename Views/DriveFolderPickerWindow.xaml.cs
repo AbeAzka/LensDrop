@@ -26,7 +26,11 @@ namespace LensDrop.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Gagal memuat daftar folder Google Drive:\n{ex.Message}", "Google Drive", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    LanguageManager.Get("DlgDriveLoadError", ex.Message),
+                    "Google Drive",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
         }
 
@@ -47,7 +51,11 @@ namespace LensDrop.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Gagal membuat folder di Drive:\n{ex.Message}", "Google Drive", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show(
+                    LanguageManager.Get("DlgDriveCreateError", ex.Message),
+                    "Google Drive",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Error);
             }
             finally
             {

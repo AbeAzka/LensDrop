@@ -1,0 +1,219 @@
+﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+
+    <!-- Common -->
+    <sys:String x:Key="BtnCancel">Cancel</sys:String>
+    <sys:String x:Key="BtnClose">Close</sys:String>
+    <sys:String x:Key="YesText">Yes</sys:String>
+    <sys:String x:Key="NoText">No</sys:String>
+
+    <!-- MainWindow: Header & Auth -->
+    <sys:String x:Key="MainWindowTitle">LensDrop Studio — Camera &amp; Folder Ingest, Photo Editor, Sorter &amp; Google Drive</sys:String>
+    <sys:String x:Key="AppSubtitle">By Indodev Studio</sys:String>
+    <sys:String x:Key="ChkAutoLogin">Auto-login</sys:String>
+    <sys:String x:Key="ProfileNotLoggedIn">Google Account Not Signed In</sys:String>
+    <sys:String x:Key="ProfileClickToSync">Click Sign in to sync with Google Drive</sys:String>
+    <sys:String x:Key="ProfileDriveActive">Google Drive Active</sys:String>
+    <sys:String x:Key="ProfileRestoring">Restoring Google session...</sys:String>
+    <sys:String x:Key="ProfileAutoLoginSub">Auto-signing in to Drive &amp; Profile</sys:String>
+    <sys:String x:Key="ProfileOpeningBrowser">Opening browser login...</sys:String>
+    <sys:String x:Key="BtnLoginGoogle">Sign in Google</sys:String>
+    <sys:String x:Key="BtnLogoutGoogle">Sign out</sys:String>
+    <sys:String x:Key="TipFeedback">Send feedback or bug report</sys:String>
+    <sys:String x:Key="TipSettings">Application Settings</sys:String>
+
+    <!-- MainWindow: Card 1 (Source Media) -->
+    <sys:String x:Key="CardSourceTitle">Media Source (USB / Wi-Fi Camera or Local Folder)</sys:String>
+    <sys:String x:Key="CardSourceHintDefault">Auto-detect cameras, connect via Wi-Fi, or pick a local photo/video folder</sys:String>
+    <sys:String x:Key="BtnScan">⟳ Scan</sys:String>
+    <sys:String x:Key="TipScan">Rescan USB &amp; Wi-Fi cameras</sys:String>
+    <sys:String x:Key="BtnLocalFolder">📂 Local Folder</sys:String>
+    <sys:String x:Key="TipLocalFolder">Sort, edit &amp; upload photos from a PC folder</sys:String>
+    <sys:String x:Key="TipWifiIp">Camera Wi-Fi IP address (Example: 192.168.1.45)</sys:String>
+    <sys:String x:Key="BtnAddWifiIp">+ Wi-Fi IP</sys:String>
+
+    <!-- MainWindow: Card 2 (Storage & Sorting) -->
+    <sys:String x:Key="SectionStorageTitle">1. STORAGE LOCATION &amp; GOOGLE DRIVE</sys:String>
+    <sys:String x:Key="BtnBrowseOutput">Output Folder...</sys:String>
+    <sys:String x:Key="ChkSyncDrive">Sync Drive:</sys:String>
+    <sys:String x:Key="BtnPickDrive">Pick Drive...</sys:String>
+    <sys:String x:Key="SectionSortTitle">2. AUTOMATIC MEDIA SORTING RULES</sys:String>
+    <sys:String x:Key="ChkSeparateType">Separate Photos &amp; Videos</sys:String>
+    <sys:String x:Key="ChkGroupDate">Date Folder (YYYY-MM-DD)</sys:String>
+    <sys:String x:Key="ChkGroupModel">Camera Model Folder</sys:String>
+    <sys:String x:Key="ChkRenameTimestamp">Date File Prefix</sys:String>
+    <sys:String x:Key="LblSubfolderEvent">Project / Event Sub-Folder:</sys:String>
+    <sys:String x:Key="TipCustomEvent">Example: Wedding_Andi, Bromo_Trip</sys:String>
+
+    <!-- MainWindow: Card 3 (Gallery Toolbar & DataGrid) -->
+    <sys:String x:Key="BtnSelectAll">Select All</sys:String>
+    <sys:String x:Key="BtnDeselectAll">Deselect All</sys:String>
+    <sys:String x:Key="FilterAll">All Media</sys:String>
+    <sys:String x:Key="FilterPhotosOnly">Photos Only</sys:String>
+    <sys:String x:Key="FilterVideosOnly">Videos Only</sys:String>
+    <sys:String x:Key="FilterEdited">Edited</sys:String>
+    <sys:String x:Key="SortNameAsc">Sort: Name (A-Z)</sys:String>
+    <sys:String x:Key="SortNameDesc">Sort: Name (Z-A)</sys:String>
+    <sys:String x:Key="SortSizeDesc">Sort: Largest Size</sys:String>
+    <sys:String x:Key="SortSizeAsc">Sort: Smallest Size</sys:String>
+    <sys:String x:Key="SortType">Sort: File Type</sys:String>
+    <sys:String x:Key="TipSearchMedia">Search file name...</sys:String>
+    <sys:String x:Key="BtnEditSelectedPhoto">✎ Edit Selected Photo</sys:String>
+    <sys:String x:Key="ColSelect">Select</sys:String>
+    <sys:String x:Key="ColFileName">File Name</sys:String>
+    <sys:String x:Key="ColType">Type</sys:String>
+    <sys:String x:Key="ColSize">Size</sys:String>
+    <sys:String x:Key="ColPhotoEdit">Photo Edit</sys:String>
+    <sys:String x:Key="TipEditRowPhoto">Edit this photo</sys:String>
+    <sys:String x:Key="ColTransferStatus">Transfer Status</sys:String>
+
+    <!-- MainWindow: Footer & Dynamic Logs -->
+    <sys:String x:Key="LogReadyDefault">Ready. Connect your camera or click 'Local Folder' to start.</sys:String>
+    <sys:String x:Key="BtnOpenOutputFolder">Open Output Folder</sys:String>
+    <sys:String x:Key="BtnStartProcess">Start Sort, Edit &amp; Upload</sys:String>
+    <sys:String x:Key="LogUsbDetected">New USB device detected, scanning cameras...</sys:String>
+    <sys:String x:Key="LogAutoLoginSuccess">Google auto-login succeeded as {0}.</sys:String>
+    <sys:String x:Key="LogSessionExpired">Google session needs renewal: {0}</sys:String>
+    <sys:String x:Key="LogLoggedOut">Signed out of Google account.</sys:String>
+    <sys:String x:Key="LogLoginSuccess">Signed in as {0} ({1}).</sys:String>
+    <sys:String x:Key="LogSearchingSources">Searching for USB and Wi-Fi cameras on the network...</sys:String>
+    <sys:String x:Key="HintSourcesReady">{0} media source(s) ready to read.</sys:String>
+    <sys:String x:Key="HintNoSources">No camera detected yet. Plug in USB, enter Wi-Fi IP, or click 'Local Folder'.</sys:String>
+    <sys:String x:Key="LogNoSources">No camera detected. You can still select a local photo/video folder.</sys:String>
+    <sys:String x:Key="HintLocalFolderActive">Local Folder mode active: {0}</sys:String>
+    <sys:String x:Key="LogScanningSource">Reading media list from {0}...</sys:String>
+    <sys:String x:Key="LogScanCompleted">Found {0} media file(s) in {1}. Double-click a photo to edit.</sys:String>
+    <sys:String x:Key="LogScanFailed">Failed to read media from source.</sys:String>
+    <sys:String x:Key="LogDownloadingPreview">Downloading preview of {0} for editing...</sys:String>
+    <sys:String x:Key="LogEditApplied">Edits applied to {0} (Preset: {1}).</sys:String>
+    <sys:String x:Key="LogEditReverted">Photo {0} reverted to original settings.</sys:String>
+    <sys:String x:Key="StatsSummaryFormat">{0} of {1} files selected ({2:F1} MB){3}</sys:String>
+    <sys:String x:Key="StatsEditedSuffix">• {0} edited</sys:String>
+    <sys:String x:Key="TargetPreviewPrefix">Target: {0}</sys:String>
+    <sys:String x:Key="LogSettingsUpdated">Application settings updated.</sys:String>
+    <sys:String x:Key="LogDriveFolderSet">Google Drive destination folder set to: {0}</sys:String>
+    <sys:String x:Key="DriveRootLabel">My Drive (Root)</sys:String>
+
+    <!-- MainWindow: Pipeline & Dialogs -->
+    <sys:String x:Key="StatusPreparingLocal">Preparing local file...</sys:String>
+    <sys:String x:Key="StatusDownloadingCam">Downloading from camera...</sys:String>
+    <sys:String x:Key="LogProcessingItem">[{0}/{1}] Processing {2}...</sys:String>
+    <sys:String x:Key="StatusApplyingEdits">Applying photo edits...</sys:String>
+    <sys:String x:Key="LogRenderingEdits">[{0}/{1}] Rendering photo edits for {2}...</sys:String>
+    <sys:String x:Key="StatusSortingLocal">Sorting into local folder...</sys:String>
+    <sys:String x:Key="StatusUploadingDrive">Uploading to Drive...</sys:String>
+    <sys:String x:Key="StatusUploadingDrivePct">Uploading Drive ({0}%)</sys:String>
+    <sys:String x:Key="LogUploadingItem">[{0}/{1}] Uploading {2} ({3}%)...</sys:String>
+    <sys:String x:Key="StatusDoneSynced">Sorted &amp; Synced ✓</sys:String>
+    <sys:String x:Key="StatusDoneLocal">Sorted Locally ✓</sys:String>
+    <sys:String x:Key="StatusFailedFormat">Failed: {0}</sys:String>
+    <sys:String x:Key="LogBatchFinished">Completed! {0} of {1} files processed to {2}.</sys:String>
+    <sys:String x:Key="DlgLogoutTitle">Sign Out Google Account</sys:String>
+    <sys:String x:Key="DlgLogoutMsg">Sign out from {0}?</sys:String>
+    <sys:String x:Key="DlgLoginFailed">Google sign-in failed: {0}</sys:String>
+    <sys:String x:Key="DlgPickSourceFolderDesc">Select Source Photo / Video Folder (Without Camera)</sys:String>
+    <sys:String x:Key="DlgPickOutputFolderDesc">Select Main Media Storage Folder</sys:String>
+    <sys:String x:Key="DlgEmptyIpTitle">Empty IP Address</sys:String>
+    <sys:String x:Key="DlgEmptyIpMsg">Please enter the camera IP address first (example: 192.168.1.45).</sys:String>
+    <sys:String x:Key="DlgUnsupportedFormatTitle">Unsupported Format</sys:String>
+    <sys:String x:Key="DlgUnsupportedFormatMsg">The photo editor currently supports JPG, JPEG, and PNG formats.</sys:String>
+    <sys:String x:Key="DlgSelectPhotoTitle">Select a Photo</sys:String>
+    <sys:String x:Key="DlgSelectPhotoMsg">Please select a photo row (JPG/PNG) in the table first.</sys:String>
+    <sys:String x:Key="DlgNoSourceTitle">No Source Selected</sys:String>
+    <sys:String x:Key="DlgNoSourceMsg">Please select a camera source or click 'Local Folder' first.</sys:String>
+    <sys:String x:Key="DlgNoFilesTitle">No Files Selected</sys:String>
+    <sys:String x:Key="DlgNoFilesMsg">Please select at least one photo/video file to process.</sys:String>
+    <sys:String x:Key="DlgDriveLoginPromptTitle">Google Drive Sign-In</sys:String>
+    <sys:String x:Key="DlgDriveLoginPromptMsg">Google Drive is not signed in yet. Would you like to sign in now before starting the transfer?</sys:String>
+    <sys:String x:Key="DlgPleaseLoginFirst">Please sign in to Google first: {0}</sys:String>
+
+    <!-- SettingsWindow -->
+    <sys:String x:Key="SettingsWindowTitle">Settings — LensDrop Studio</sys:String>
+    <sys:String x:Key="SettingsHeaderTitle">Application Settings</sys:String>
+    <sys:String x:Key="SettingsHeaderSubtitle">Configure theme, display language, Google account, local folders, and photo quality.</sys:String>
+    <sys:String x:Key="SettingsSecAppearance">APPEARANCE &amp; LANGUAGE</sys:String>
+    <sys:String x:Key="SettingsThemeTitle">Theme Mode</sys:String>
+    <sys:String x:Key="SettingsThemeDesc">Choose Light, Dark, or follow Windows system theme</sys:String>
+    <sys:String x:Key="ThemeSystem">🖥 Follow Windows</sys:String>
+    <sys:String x:Key="ThemeLight">☀ Light Mode</sys:String>
+    <sys:String x:Key="ThemeDark">🌙 Dark Mode</sys:String>
+    <sys:String x:Key="SettingsLangTitle">Display Language</sys:String>
+    <sys:String x:Key="SettingsLangDesc">Switch interface language immediately without restarting</sys:String>
+    <sys:String x:Key="SettingsSecGoogle">GOOGLE ACCOUNT &amp; SYNC</sys:String>
+    <sys:String x:Key="SettingsChkAutoLogin">Automatically restore Google Drive login on startup</sys:String>
+    <sys:String x:Key="SettingsChkAutoUpload">Enable automatic upload to Google Drive by default</sys:String>
+    <sys:String x:Key="SettingsTokenLocation">Session Token Location: {0}</sys:String>
+    <sys:String x:Key="SettingsSecSources">LOCAL FOLDER &amp; CAMERA SOURCES</sys:String>
+    <sys:String x:Key="SettingsChkSubfolders">Scan sub-folders recursively when opening a local folder</sys:String>
+    <sys:String x:Key="SettingsChkCopyInsteadMove">Copy files from local folder so original source files remain untouched</sys:String>
+    <sys:String x:Key="SettingsChkAutoScanUsb">Auto-detect &amp; scan when a USB camera is plugged in</sys:String>
+    <sys:String x:Key="SettingsSecEditor">PHOTO EDITOR &amp; MAINTENANCE</sys:String>
+    <sys:String x:Key="SettingsLblDefaultQuality">Default JPEG Export Quality:</sys:String>
+    <sys:String x:Key="BtnClearCache">Clear Preview Cache</sys:String>
+    <sys:String x:Key="BtnResetDefaults">Reset to Defaults</sys:String>
+    <sys:String x:Key="SettingsFooterVersion">LensDrop Studio v0.2.0 • Developed by Indodev Studio</sys:String>
+    <sys:String x:Key="BtnSaveSettings">Save Settings</sys:String>
+    <sys:String x:Key="DlgCacheClearedTitle">Clear Cache</sys:String>
+    <sys:String x:Key="DlgCacheClearedMsg">Temporary preview &amp; staging cache cleared successfully.</sys:String>
+    <sys:String x:Key="DlgCacheInUseMsg">Some cache files are currently in use: {0}</sys:String>
+    <sys:String x:Key="DlgResetConfirmTitle">Reset Settings</sys:String>
+    <sys:String x:Key="DlgResetConfirmMsg">Restore all settings to factory defaults?</sys:String>
+
+    <!-- PhotoEditorWindow -->
+    <sys:String x:Key="EditorWindowTitle">LensDrop Studio — Non-Destructive Photo Editor</sys:String>
+    <sys:String x:Key="EditorHeaderBadge">PHOTO EDIT STUDIO</sys:String>
+    <sys:String x:Key="BtnResetOriginal">Reset to Original</sys:String>
+    <sys:String x:Key="EditorRenderingPreview">Rendering preview...</sys:String>
+    <sys:String x:Key="EditorSecPresets">QUICK COLOR PRESETS</sys:String>
+    <sys:String x:Key="EditorSecTransform">ROTATION &amp; ORIENTATION</sys:String>
+    <sys:String x:Key="EditorLblBrightness">Brightness</sys:String>
+    <sys:String x:Key="EditorLblContrast">Contrast</sys:String>
+    <sys:String x:Key="EditorLblSaturation">Saturation</sys:String>
+    <sys:String x:Key="EditorLblQuality">JPEG Export Quality</sys:String>
+    <sys:String x:Key="EditorNonDestructiveNote">Non-destructive editing: adjustments are automatically applied when exporting to local folders &amp; Google Drive.</sys:String>
+    <sys:String x:Key="EditorTransformFormat">Rotation: {0}° | Flip: {1} | Preset: {2}</sys:String>
+    <sys:String x:Key="BtnApplyEdits">✓ Apply Edits to Queue</sys:String>
+    <sys:String x:Key="DlgPreviewError">Failed to load image preview: {0}</sys:String>
+
+    <!-- FeedbackWindow -->
+    <sys:String x:Key="FeedbackWindowTitle">Send Feedback — LensDrop Studio</sys:String>
+    <sys:String x:Key="FeedbackHeaderTitle">Send Feedback &amp; Bug Report</sys:String>
+    <sys:String x:Key="FeedbackHeaderSubtitle">Help Indodev Studio improve LensDrop v0.2 with your suggestions or issue reports.</sys:String>
+    <sys:String x:Key="FeedbackLblCategory">Feedback Category</sys:String>
+    <sys:String x:Key="FeedbackCatFeature">New Feature Suggestion</sys:String>
+    <sys:String x:Key="FeedbackCatBug">Bug / Error Report</sys:String>
+    <sys:String x:Key="FeedbackCatCamera">Camera / Folder Compatibility</sys:String>
+    <sys:String x:Key="FeedbackCatDrive">Google Drive Sync</sys:String>
+    <sys:String x:Key="FeedbackCatOther">Other</sys:String>
+    <sys:String x:Key="FeedbackLblContact">Your Name / Email (Optional)</sys:String>
+    <sys:String x:Key="FeedbackLblMessage">Message Details</sys:String>
+    <sys:String x:Key="FeedbackChkDiag">Include app version (v0.2.0) &amp; Windows OS info for diagnostics</sys:String>
+    <sys:String x:Key="BtnOpenWebContact">Open Web Contact Page</sys:String>
+    <sys:String x:Key="BtnSendFeedback">Send Feedback</sys:String>
+    <sys:String x:Key="BtnSendingFeedback">Sending...</sys:String>
+    <sys:String x:Key="DlgFeedbackEmptyTitle">Empty Message</sys:String>
+    <sys:String x:Key="DlgFeedbackEmptyMsg">Please enter your feedback details first.</sys:String>
+    <sys:String x:Key="DlgFeedbackSentTitle">Feedback Sent</sys:String>
+    <sys:String x:Key="DlgFeedbackSentMsg">Thank you! Your feedback has been sent to the Indodev Studio team.</sys:String>
+    <sys:String x:Key="DlgFeedbackEmailTitle">Send via Email</sys:String>
+    <sys:String x:Key="DlgFeedbackEmailMsg">Your feedback has been saved locally. Would you like to send it via your default Email app to Indodev Studio?</sys:String>
+
+    <!-- DriveFolderPickerWindow -->
+    <sys:String x:Key="DrivePickerWindowTitle">Choose Destination Folder in Google Drive</sys:String>
+    <sys:String x:Key="DrivePickerHeaderTitle">Choose Google Drive Folder</sys:String>
+    <sys:String x:Key="DrivePickerHeaderSubtitle">Media will be automatically uploaded into your selected Google Drive folder.</sys:String>
+    <sys:String x:Key="TipNewDriveFolder">Type a new folder name in Google Drive...</sys:String>
+    <sys:String x:Key="BtnCreateDriveFolder">+ Create Folder</sys:String>
+    <sys:String x:Key="BtnSelectThisFolder">Select This Folder</sys:String>
+    <sys:String x:Key="DlgDriveLoadError">Failed to load Google Drive folder list:&#x0a;{0}</sys:String>
+    <sys:String x:Key="DlgDriveCreateError">Failed to create folder in Drive:&#x0a;{0}</sys:String>
+	
+	<!-- CameraMediaItem Model -->
+	<sys:String x:Key="ItemStatusReady">Ready to Export</sys:String>
+	<sys:String x:Key="ItemBadgeOriginal">Original</sys:String>
+	<sys:String x:Key="ItemBadgeEditedFormat">Edited ({0})</sys:String>
+	<sys:String x:Key="ItemBadgeRawVideo">RAW/Video</sys:String>
+	<sys:String x:Key="FeedbackCategoryGeneral">General</sys:String>
+	<sys:String x:Key="FeedbackDiagNotIncluded">Not included</sys:String>
+</ResourceDictionary>

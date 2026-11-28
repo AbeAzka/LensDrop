@@ -7,11 +7,21 @@ namespace LensDrop.Models
     public class CameraMediaItem : INotifyPropertyChanged
     {
         private bool _isSelected = true;
-        private string _status = "Siap Export";
+        private string? _customStatus;
         private string _statusCategory = "Ready"; // "Ready", "Processing", "Done", "Error"
         private string _customFolderTag = string.Empty;
         private PhotoEditSettings? _editSettings;
         private string? _localCachedPath;
+
+        public CameraMediaItem()
+        {
+            LanguageManager.LanguageChanged += () =>
+            {
+                if (_customStatus == null)
+                    OnPropertyChanged(nameof(Status));
+                OnPropertyChanged(nameof(EditBadgeText));
+            };
+        }
 
         public string RemotePath { get; set; } = string.Empty;
         public string FileName { get; set; } = string.Empty;
@@ -50,8 +60,8 @@ namespace LensDrop.Models
         public bool HasPendingEdits => _editSettings?.HasEdits == true;
 
         public string EditBadgeText => HasPendingEdits
-            ? $"Edited ({_editSettings!.PresetName})"
-            : (IsEditableImage ? "Asli" : "RAW/Video");
+            ? LanguageManager.Get("ItemBadgeEditedFormat", _editSettings!.PresetName)
+            : (IsEditableImage ? LanguageManager.Get("ItemBadgeOriginal") : LanguageManager.Get("ItemBadgeRawVideo"));
 
         public string CustomFolderTag
         {
@@ -79,8 +89,8 @@ namespace LensDrop.Models
 
         public string Status
         {
-            get => _status;
-            set { _status = value; OnPropertyChanged(); }
+            get => _customStatus ?? LanguageManager.Get("ItemStatusReady");
+            set { _customStatus = value; OnPropertyChanged(); }
         }
 
         public string StatusCategory

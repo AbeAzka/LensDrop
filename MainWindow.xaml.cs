@@ -73,12 +73,24 @@ namespace LensDrop
 
             _isUiReady = true;
             UpdateFolderPreview();
+            UpdateSummaryStats();
+
+            LanguageManager.LanguageChanged += OnLanguageChanged;
 
             Loaded += async (_, _) =>
             {
                 await AutoLoginGoogleIfEnabledAsync();
                 await RefreshCamerasAndScanAsync();
             };
+
+            Closed += (_, _) => LanguageManager.LanguageChanged -= OnLanguageChanged;
+        }
+
+        private void OnLanguageChanged()
+        {
+            SetGoogleProfileUi(_driveService.IsAuthenticated);
+            UpdateSummaryStats();
+            UpdateFolderPreview();
         }
 
         private void LoadPreferences()
@@ -157,7 +169,7 @@ namespace LensDrop
             {
                 Dispatcher.InvokeAsync(async () =>
                 {
-                    TxtLog.Text = "Perangkat USB baru terdeteksi, memindai kamera...";
+                    TxtLog.Text = LanguageManager.Get("LogUsbDetected");
                     await RefreshCamerasAndScanAsync();
                 });
             }
@@ -177,8 +189,8 @@ namespace LensDrop
                 return;
             }
 
-            TxtProfileName.Text = "Memulihkan sesi Google...";
-            TxtProfileEmail.Text = "Auto-login ke Drive & Profil";
+            TxtProfileName.Text = LanguageManager.Get("ProfileRestoring");
+            TxtProfileEmail.Text = LanguageManager.Get("ProfileAutoLoginSub");
             BtnLoginDrive.IsEnabled = false;
 
             bool restored = await _driveService.TrySilentAuthenticateAsync("credentials.json");
@@ -186,11 +198,11 @@ namespace LensDrop
 
             if (restored)
             {
-                TxtLog.Text = $"Auto-login Google berhasil sebagai {_driveService.CurrentUser?.Name}.";
+                TxtLog.Text = LanguageManager.Get("LogAutoLoginSuccess", _driveService.CurrentUser?.Name ?? "");
             }
             else if (!string.IsNullOrWhiteSpace(_driveService.LastAuthError))
             {
-                TxtLog.Text = $"Sesi Google perlu diperbarui: {_driveService.LastAuthError}";
+                TxtLog.Text = LanguageManager.Get("LogSessionExpired", _driveService.LastAuthError);
             }
         }
 
@@ -200,7 +212,9 @@ namespace LensDrop
             {
                 var user = _driveService.CurrentUser;
                 TxtProfileName.Text = user.Name;
-                TxtProfileEmail.Text = string.IsNullOrWhiteSpace(user.Email) ? "Google Drive Aktif" : user.Email;
+                TxtProfileEmail.Text = string.IsNullOrWhiteSpace(user.Email)
+                    ? LanguageManager.Get("ProfileDriveActive")
+                    : user.Email;
                 TxtAvatarInitials.Text = user.Initials;
                 AvatarBg.Fill = new SolidColorBrush(Color.FromRgb(5, 150, 105));
 
@@ -225,14 +239,14 @@ namespace LensDrop
                 BadgeDriveStatus.SetResourceReference(Border.BackgroundProperty, "SuccessLightBrush");
                 BadgeDriveStatus.SetResourceReference(Border.BorderBrushProperty, "SuccessBorderBrush");
 
-                BtnLoginDrive.Content = "Logout";
+                BtnLoginDrive.Content = LanguageManager.Get("BtnLogoutGoogle");
                 BtnLoginDrive.Background = new SolidColorBrush(Color.FromRgb(220, 38, 38));
                 BtnLoginDrive.IsEnabled = true;
             }
             else
             {
-                TxtProfileName.Text = "Akun Google Belum Login";
-                TxtProfileEmail.Text = "Klik Login Google untuk profil & sync Drive";
+                TxtProfileName.Text = LanguageManager.Get("ProfileNotLoggedIn");
+                TxtProfileEmail.Text = LanguageManager.Get("ProfileClickToSync");
                 TxtAvatarInitials.Text = "G";
                 AvatarBg.Fill = new SolidColorBrush(Color.FromRgb(148, 163, 184));
                 AvatarImageEllipse.Visibility = Visibility.Collapsed;
@@ -240,7 +254,7 @@ namespace LensDrop
                 BadgeDriveStatus.SetResourceReference(Border.BackgroundProperty, "BgSubtleBrush");
                 BadgeDriveStatus.SetResourceReference(Border.BorderBrushProperty, "BorderSubtleBrush");
 
-                BtnLoginDrive.Content = "Login Google";
+                BtnLoginDrive.Content = LanguageManager.Get("BtnLoginGoogle");
                 BtnLoginDrive.Background = new SolidColorBrush(Color.FromRgb(37, 99, 235));
                 BtnLoginDrive.IsEnabled = true;
             }
@@ -251,8 +265,8 @@ namespace LensDrop
             if (_driveService.IsAuthenticated)
             {
                 var confirm = MessageBox.Show(
-                    $"Logout dari akun {_driveService.CurrentUser?.Email}?",
-                    "Logout Akun Google",
+                    LanguageManager.Get("DlgLogoutMsg", _driveService.CurrentUser?.Email ?? ""),
+                    LanguageManager.Get("DlgLogoutTitle"),
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question
                 );
@@ -260,22 +274,26 @@ namespace LensDrop
 
                 await _driveService.LogoutAsync();
                 SetGoogleProfileUi(false);
-                TxtLog.Text = "Berhasil logout dari akun Google.";
+                TxtLog.Text = LanguageManager.Get("LogLoggedOut");
                 return;
             }
 
             BtnLoginDrive.IsEnabled = false;
-            TxtProfileName.Text = "Membuka login browser...";
+            TxtProfileName.Text = LanguageManager.Get("ProfileOpeningBrowser");
             try
             {
                 await _driveService.AuthenticateAsync("credentials.json");
                 SetGoogleProfileUi(true);
-                TxtLog.Text = $"Login berhasil sebagai {_driveService.CurrentUser?.Name} ({_driveService.CurrentUser?.Email}).";
+                TxtLog.Text = LanguageManager.Get("LogLoginSuccess", _driveService.CurrentUser?.Name ?? "", _driveService.CurrentUser?.Email ?? "");
             }
             catch (Exception ex)
             {
                 SetGoogleProfileUi(false);
-                MessageBox.Show($"Gagal login Google: {ex.Message}", "Login Google", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(
+                    LanguageManager.Get("DlgLoginFailed", ex.Message),
+                    LanguageManager.Get("BtnLoginGoogle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
         }
 
@@ -289,9 +307,8 @@ namespace LensDrop
         private async Task RefreshCamerasAndScanAsync()
         {
             BtnRefreshCameras.IsEnabled = false;
-            TxtLog.Text = "Mencari kamera USB dan Wi-Fi di jaringan...";
+            TxtLog.Text = LanguageManager.Get("LogSearchingSources");
 
-            // Pertahankan sumber folder lokal yang sudah ditambahkan user sebelumnya
             var existingFolders = _availableSources.OfType<LocalFolderSource>().ToList();
             foreach (var src in _availableSources.Where(s => s is not LocalFolderSource))
                 src.Disconnect();
@@ -324,14 +341,14 @@ namespace LensDrop
             if (CmbCameras.Items.Count > 0)
             {
                 CmbCameras.SelectedIndex = 0;
-                TxtCameraHint.Text = $"{CmbCameras.Items.Count} sumber media siap dibaca.";
+                TxtCameraHint.Text = LanguageManager.Get("HintSourcesReady", CmbCameras.Items.Count);
             }
             else
             {
                 _mediaItems.Clear();
                 UpdateSummaryStats();
-                TxtCameraHint.Text = "Belum ada kamera terdeteksi. Colok USB, masukkan IP Wi-Fi, atau klik 'Buka Folder Lokal'.";
-                TxtLog.Text = "Tidak ada kamera terdeteksi. Anda tetap bisa memilih folder foto/video lokal.";
+                TxtCameraHint.Text = LanguageManager.Get("HintNoSources");
+                TxtLog.Text = LanguageManager.Get("LogNoSources");
             }
 
             BtnRefreshCameras.IsEnabled = true;
@@ -341,7 +358,7 @@ namespace LensDrop
         {
             using var dialog = new System.Windows.Forms.FolderBrowserDialog
             {
-                Description = "Pilih Folder Sumber Foto / Video (Tanpa Kamera)",
+                Description = LanguageManager.Get("DlgPickSourceFolderDesc"),
                 UseDescriptionForTitle = true,
                 SelectedPath = Directory.Exists(_prefs.LastImportedLocalFolder)
                     ? _prefs.LastImportedLocalFolder
@@ -355,7 +372,6 @@ namespace LensDrop
             _prefs.LastImportedLocalFolder = selectedFolder;
             SavePreferences();
 
-            // Hapus entri folder yang sama jika sudah ada agar tidak duplikat
             var duplicate = _availableSources
                 .OfType<LocalFolderSource>()
                 .FirstOrDefault(f => string.Equals(f.FolderPath, selectedFolder, StringComparison.OrdinalIgnoreCase));
@@ -370,14 +386,14 @@ namespace LensDrop
             _availableSources.Add(folderSource);
             CmbCameras.Items.Add(folderSource);
             CmbCameras.SelectedItem = folderSource;
-            TxtCameraHint.Text = $"Mode Folder Lokal aktif: {selectedFolder}";
+            TxtCameraHint.Text = LanguageManager.Get("HintLocalFolderActive", selectedFolder);
         }
 
         private async void CmbCameras_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (CmbCameras.SelectedItem is not ICameraSource selectedSource) return;
 
-            TxtLog.Text = $"Membaca daftar media dari {selectedSource.DisplayName}...";
+            TxtLog.Text = LanguageManager.Get("LogScanningSource", selectedSource.DisplayName);
             _mediaItems.Clear();
             UpdateSummaryStats();
 
@@ -397,12 +413,12 @@ namespace LensDrop
                 ApplySortOrder();
                 _mediaView?.Refresh();
                 UpdateSummaryStats();
-                TxtLog.Text = $"Ditemukan {items.Count} file media pada {selectedSource.DisplayName}. Klik ganda foto untuk mengedit.";
+                TxtLog.Text = LanguageManager.Get("LogScanCompleted", items.Count, selectedSource.DisplayName);
             }
             catch (Exception ex)
             {
-                TxtLog.Text = "Gagal membaca media dari sumber.";
-                MessageBox.Show($"Gagal membaca media: {ex.Message}", "Sumber Media", MessageBoxButton.OK, MessageBoxImage.Error);
+                TxtLog.Text = LanguageManager.Get("LogScanFailed");
+                MessageBox.Show($"{LanguageManager.Get("LogScanFailed")}: {ex.Message}", LanguageManager.Get("CardSourceTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -416,7 +432,11 @@ namespace LensDrop
             string ip = TxtWifiIp.Text.Trim();
             if (string.IsNullOrWhiteSpace(ip))
             {
-                MessageBox.Show("Masukkan alamat IP kamera terlebih dahulu (contoh: 192.168.1.45).", "IP Kosong", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(
+                    LanguageManager.Get("DlgEmptyIpMsg"),
+                    LanguageManager.Get("DlgEmptyIpTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
                 return;
             }
 
@@ -432,7 +452,11 @@ namespace LensDrop
         {
             if (!item.IsEditableImage)
             {
-                MessageBox.Show("Editor foto saat ini mendukung format JPG, JPEG, dan PNG.", "Format Tidak Didukung", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(
+                    LanguageManager.Get("DlgUnsupportedFormatMsg"),
+                    LanguageManager.Get("DlgUnsupportedFormatTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
                 return;
             }
 
@@ -442,7 +466,7 @@ namespace LensDrop
             {
                 if (string.IsNullOrWhiteSpace(item.LocalCachedPath) || !File.Exists(item.LocalCachedPath))
                 {
-                    TxtLog.Text = $"Mengunduh pratinjau {item.FileName} untuk diedit...";
+                    TxtLog.Text = LanguageManager.Get("LogDownloadingPreview", item.FileName);
                     string previewCacheDir = Path.Combine(Path.GetTempPath(), "LensDrop_EditCache");
                     item.LocalCachedPath = await activeSource.DownloadFileAsync(item, previewCacheDir);
                 }
@@ -463,13 +487,13 @@ namespace LensDrop
                     item.IsSelected = true;
                     _mediaView?.Refresh();
                     TxtLog.Text = item.HasPendingEdits
-                        ? $"Edit diterapkan pada {item.FileName} (Preset: {item.EditSettings.PresetName})."
-                        : $"Foto {item.FileName} dikembalikan ke pengaturan asli.";
+                        ? LanguageManager.Get("LogEditApplied", item.FileName, item.EditSettings.PresetName)
+                        : LanguageManager.Get("LogEditReverted", item.FileName);
                 }
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Gagal membuka editor foto: {ex.Message}", "Studio Edit Foto", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"{LanguageManager.Get("DlgPreviewError", ex.Message)}", LanguageManager.Get("EditorHeaderBadge"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
 
@@ -480,7 +504,11 @@ namespace LensDrop
 
             if (item == null)
             {
-                MessageBox.Show("Pilih satu baris foto (JPG/PNG) di tabel terlebih dahulu.", "Pilih Foto", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(
+                    LanguageManager.Get("DlgSelectPhotoMsg"),
+                    LanguageManager.Get("DlgSelectPhotoTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
                 return;
             }
 
@@ -570,8 +598,8 @@ namespace LensDrop
             double totalMb = totalBytes / (1024.0 * 1024.0);
             int editedCount = selected.Count(x => x.HasPendingEdits);
 
-            string editSuffix = editedCount > 0 ? $" • {editedCount} diedit" : "";
-            TxtSummaryStats.Text = $"{selected.Count} dari {_mediaItems.Count} file dipilih ({totalMb:F1} MB){editSuffix}";
+            string editSuffix = editedCount > 0 ? LanguageManager.Get("StatsEditedSuffix", editedCount) : "";
+            TxtSummaryStats.Text = LanguageManager.Get("StatsSummaryFormat", selected.Count, _mediaItems.Count, totalMb, editSuffix);
         }
 
         private void UpdateFolderPreview()
@@ -584,7 +612,7 @@ namespace LensDrop
                 ChkGroupModel.IsChecked == true,
                 TxtCustomEventFolder.Text
             );
-            TxtFolderPreview.Text = $"Target: {preview}";
+            TxtFolderPreview.Text = LanguageManager.Get("TargetPreviewPrefix", preview);
             SavePreferences();
         }
 
@@ -595,7 +623,7 @@ namespace LensDrop
         {
             using var dialog = new System.Windows.Forms.FolderBrowserDialog
             {
-                Description = "Pilih Folder Utama Penyimpanan Media",
+                Description = LanguageManager.Get("DlgPickOutputFolderDesc"),
                 UseDescriptionForTitle = true,
                 SelectedPath = TxtOutputDir.Text
             };
@@ -643,7 +671,7 @@ namespace LensDrop
                 ApplyPreferencesToUi();
                 UpdateFolderPreview();
                 SavePreferences();
-                TxtLog.Text = "Pengaturan aplikasi diperbarui.";
+                TxtLog.Text = LanguageManager.Get("LogSettingsUpdated");
             }
         }
 
@@ -659,14 +687,22 @@ namespace LensDrop
         {
             if (CmbCameras.SelectedItem is not ICameraSource activeSource)
             {
-                MessageBox.Show("Pilih sumber kamera atau klik 'Buka Folder Lokal' terlebih dahulu.", "Sumber Belum Dipilih", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(
+                    LanguageManager.Get("DlgNoSourceMsg"),
+                    LanguageManager.Get("DlgNoSourceTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
                 return;
             }
 
             var selectedItems = _mediaItems.Where(x => x.IsSelected).ToList();
             if (selectedItems.Count == 0)
             {
-                MessageBox.Show("Pilih minimal satu file foto/video untuk diproses.", "Tidak Ada File", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(
+                    LanguageManager.Get("DlgNoFilesMsg"),
+                    LanguageManager.Get("DlgNoFilesTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
                 return;
             }
 
@@ -674,8 +710,8 @@ namespace LensDrop
             if (uploadToDrive && !_driveService.IsAuthenticated)
             {
                 var ask = MessageBox.Show(
-                    "Akun Google Drive belum login. Ingin login sekarang sebelum memulai transfer?",
-                    "Login Google Drive",
+                    LanguageManager.Get("DlgDriveLoginPromptMsg"),
+                    LanguageManager.Get("DlgDriveLoginPromptTitle"),
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question
                 );
@@ -689,7 +725,7 @@ namespace LensDrop
                     }
                     catch (Exception ex)
                     {
-                        MessageBox.Show($"Login Google gagal: {ex.Message}", "Error Auth", MessageBoxButton.OK, MessageBoxImage.Error);
+                        MessageBox.Show(LanguageManager.Get("DlgLoginFailed", ex.Message), LanguageManager.Get("DlgDriveLoginPromptTitle"), MessageBoxButton.OK, MessageBoxImage.Error);
                         return;
                     }
                 }
@@ -723,8 +759,10 @@ namespace LensDrop
                 try
                 {
                     item.StatusCategory = "Processing";
-                    item.Status = isLocalFolderMode ? "Menyiapkan file lokal..." : "Mengunduh dari kamera...";
-                    TxtLog.Text = $"[{completed + 1}/{total}] Memproses {item.FileName}...";
+                    item.Status = isLocalFolderMode
+                        ? LanguageManager.Get("StatusPreparingLocal")
+                        : LanguageManager.Get("StatusDownloadingCam");
+                    TxtLog.Text = LanguageManager.Get("LogProcessingItem", completed + 1, total, item.FileName);
 
                     string workingFile;
                     if (!string.IsNullOrWhiteSpace(item.LocalCachedPath) && File.Exists(item.LocalCachedPath))
@@ -737,18 +775,17 @@ namespace LensDrop
                         workingFile = await activeSource.DownloadFileAsync(item, stagingDir);
                     }
 
-                    // Terapkan edit foto jika ada
                     if (item.HasPendingEdits && item.EditSettings != null)
                     {
-                        item.Status = "Menerapkan edit foto...";
-                        TxtLog.Text = $"[{completed + 1}/{total}] Merender edit foto {item.FileName}...";
+                        item.Status = LanguageManager.Get("StatusApplyingEdits");
+                        TxtLog.Text = LanguageManager.Get("LogRenderingEdits", completed + 1, total, item.FileName);
                         string editedTemp = Path.Combine(stagingDir, $"edited_{item.FileName}");
                         await Task.Run(() => _photoEditorService.ApplyEditsToFile(workingFile, editedTemp, item.EditSettings));
                         File.Copy(editedTemp, workingFile, overwrite: true);
                         File.Delete(editedTemp);
                     }
 
-                    item.Status = "Menyortir folder lokal...";
+                    item.Status = LanguageManager.Get("StatusSortingLocal");
                     var sortResult = _sorterService.SortFile(
                         workingFile,
                         baseOutputDir,
@@ -760,7 +797,6 @@ namespace LensDrop
                         renamePrefix
                     );
 
-                    // Jika sumber folder lokal dan mode Move (bukan Copy), hapus file sumber asli setelah tersortir
                     if (isLocalFolderMode && !_prefs.CopyLocalFolderFiles && File.Exists(item.RemotePath) &&
                         !string.Equals(item.RemotePath, sortResult.LocalSortedPath, StringComparison.OrdinalIgnoreCase))
                     {
@@ -769,21 +805,21 @@ namespace LensDrop
 
                     if (uploadToDrive && _driveService.IsAuthenticated)
                     {
-                        item.Status = "Mengunggah ke Drive...";
+                        item.Status = LanguageManager.Get("StatusUploadingDrive");
                         string driveFolderId = await _driveService.EnsureFolderHierarchyAsync(driveRootFolder, sortResult.RelativeFolderHierarchy);
                         await _driveService.UploadFileAsync(sortResult.LocalSortedPath, driveFolderId, pct =>
                         {
                             Dispatcher.Invoke(() =>
                             {
-                                item.Status = $"Upload Drive ({pct}%)";
-                                TxtLog.Text = $"[{completed + 1}/{total}] Mengunggah {item.FileName} ({pct}%)...";
+                                item.Status = LanguageManager.Get("StatusUploadingDrivePct", pct);
+                                TxtLog.Text = LanguageManager.Get("LogUploadingItem", completed + 1, total, item.FileName, pct);
                             });
                         });
-                        item.Status = "Tersortir & Tersinkron ✓";
+                        item.Status = LanguageManager.Get("StatusDoneSynced");
                     }
                     else
                     {
-                        item.Status = "Tersortir di Lokal ✓";
+                        item.Status = LanguageManager.Get("StatusDoneLocal");
                     }
 
                     item.StatusCategory = "Done";
@@ -791,7 +827,7 @@ namespace LensDrop
                 catch (Exception ex)
                 {
                     item.StatusCategory = "Error";
-                    item.Status = $"Gagal: {ex.Message}";
+                    item.Status = LanguageManager.Get("StatusFailedFormat", ex.Message);
                 }
 
                 completed++;
@@ -800,7 +836,7 @@ namespace LensDrop
                 TxtProgressPercent.Text = $"{overallPct:F0}%";
             }
 
-            TxtLog.Text = $"Selesai! {completed} dari {total} file berhasil diproses ke {baseOutputDir}.";
+            TxtLog.Text = LanguageManager.Get("LogBatchFinished", completed, total, baseOutputDir);
             BtnStartProcess.IsEnabled = true;
             BtnRefreshCameras.IsEnabled = true;
             BtnSelectSourceFolder.IsEnabled = true;
@@ -817,7 +853,7 @@ namespace LensDrop
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show($"Silakan login Google terlebih dahulu: {ex.Message}", "Login Google", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(LanguageManager.Get("DlgPleaseLoginFirst", ex.Message), LanguageManager.Get("BtnLoginGoogle"), MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
             }
@@ -827,7 +863,10 @@ namespace LensDrop
             {
                 TxtDriveRootFolder.Text = picker.SelectedFolderPath;
                 SavePreferences();
-                TxtLog.Text = $"Folder tujuan Google Drive diatur ke: {(string.IsNullOrWhiteSpace(picker.SelectedFolderPath) ? "My Drive (Root)" : picker.SelectedFolderPath)}";
+                string label = string.IsNullOrWhiteSpace(picker.SelectedFolderPath)
+                    ? LanguageManager.Get("DriveRootLabel")
+                    : picker.SelectedFolderPath;
+                TxtLog.Text = LanguageManager.Get("LogDriveFolderSet", label);
             }
         }
 

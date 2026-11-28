@@ -4,9 +4,12 @@
              StartupUri="MainWindow.xaml">
     <Application.Resources>
         <ResourceDictionary>
+
             <ResourceDictionary.MergedDictionaries>
                 <!-- Urutan 0: Wajib menjadi dictionary tema aktif -->
                 <ResourceDictionary Source="Themes/LightTheme.xaml"/>
+                <!-- Urutan 1: Kamus bahasa aktif -->
+                <ResourceDictionary Source="Languages/Strings.en.xaml"/>
             </ResourceDictionary.MergedDictionaries>
 
             <!-- Card Style -->

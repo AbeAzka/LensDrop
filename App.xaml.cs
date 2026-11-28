@@ -8,6 +8,7 @@ namespace LensDrop
         {
             base.OnStartup(e);
             ThemeManager.Initialize();
+            LanguageManager.Initialize();
         }
     }
 }

@@ -30,11 +30,17 @@ namespace LensDrop.Views
                 DefaultJpegQuality = currentPrefs.DefaultJpegQuality
             };
 
-            // Set pilihan dropdown sesuai tema yang sedang aktif
             CmbThemeSetting.SelectedIndex = ThemeManager.CurrentTheme switch
             {
                 "Light" => 1,
                 "Dark" => 2,
+                _ => 0
+            };
+
+            CmbLanguageSetting.SelectedIndex = LanguageManager.CurrentLanguageMode switch
+            {
+                "en" => 1,
+                "id" => 2,
                 _ => 0
             };
 
@@ -45,7 +51,7 @@ namespace LensDrop.Views
             ChkSettingAutoScanUsb.IsChecked = WorkingPrefs.AutoScanUsbOnConnect;
             SliderDefaultJpegQuality.Value = Math.Clamp(WorkingPrefs.DefaultJpegQuality, 70, 100);
             TxtDefaultQualityVal.Text = $"{(int)SliderDefaultJpegQuality.Value}%";
-            TxtTokenLocation.Text = $"Lokasi Token Sesi: {GoogleDriveSyncService.TokenStoreFullPath}";
+            TxtTokenLocation.Text = LanguageManager.Get("SettingsTokenLocation", GoogleDriveSyncService.TokenStoreFullPath);
         }
 
         private void CmbThemeSetting_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -55,6 +61,17 @@ namespace LensDrop.Views
             if (CmbThemeSetting.SelectedItem is ComboBoxItem item && item.Tag is string mode)
             {
                 ThemeManager.ApplyTheme(mode);
+            }
+        }
+
+        private void CmbLanguageSetting_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!IsLoaded) return;
+
+            if (CmbLanguageSetting.SelectedItem is ComboBoxItem item && item.Tag is string langMode)
+            {
+                LanguageManager.ApplyLanguage(langMode);
+                TxtTokenLocation.Text = LanguageManager.Get("SettingsTokenLocation", GoogleDriveSyncService.TokenStoreFullPath);
             }
         }
 
@@ -80,17 +97,30 @@ namespace LensDrop.Views
                         Directory.Delete(dir, recursive: true);
                 }
 
-                MessageBox.Show("Cache pratinjau & staging sementara berhasil dibersihkan.", "Bersihkan Cache", MessageBoxButton.OK, MessageBoxImage.Information);
+                MessageBox.Show(
+                    LanguageManager.Get("DlgCacheClearedMsg"),
+                    LanguageManager.Get("DlgCacheClearedTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Sebagian file cache sedang digunakan: {ex.Message}", "Cache", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(
+                    LanguageManager.Get("DlgCacheInUseMsg", ex.Message),
+                    LanguageManager.Get("DlgCacheClearedTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
             }
         }
 
         private void BtnResetAllPrefs_Click(object sender, RoutedEventArgs e)
         {
-            var res = MessageBox.Show("Kembalikan semua pengaturan ke bawaan pabrik?", "Reset Pengaturan", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            var res = MessageBox.Show(
+                LanguageManager.Get("DlgResetConfirmMsg"),
+                LanguageManager.Get("DlgResetConfirmTitle"),
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question);
+
             if (res == MessageBoxResult.Yes)
             {
                 ResetRequested = true;

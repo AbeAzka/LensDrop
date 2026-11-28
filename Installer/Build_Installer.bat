@@ -1,5 +1,5 @@
 @echo off
-title Build Installer LensDrop Studio v0.2.0 - Indodev Studio
+title Build Installer LensDrop Studio v0.3.0 - Indodev Studio
 echo ========================================================
 echo   1. Membersihkan build lama & Publish Self-Contained
 echo ========================================================
