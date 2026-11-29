@@ -11,17 +11,30 @@ namespace LensDrop.Views
 {
     public partial class PhotoEditorWindow : Window
     {
+        public const int FreeMaxBatchEditFiles = 10;
+
         private readonly string _sourceImagePath;
         private readonly PhotoEditorService _editorService = new();
         private readonly PhotoEditSettings _workingSettings;
+        private readonly int _selectedEditableCount;
+        private readonly bool _isPro;
         private bool _isInitializing = true;
 
         public PhotoEditSettings ResultSettings => _workingSettings;
+        public bool ApplyToAllRequested { get; private set; } = false;
+        public bool IncludeOrientationOnBatch { get; private set; } = false;
 
-        public PhotoEditorWindow(string fileName, string sourceImagePath, PhotoEditSettings? existingSettings)
+        public PhotoEditorWindow(
+            string fileName,
+            string sourceImagePath,
+            PhotoEditSettings? existingSettings,
+            int selectedEditableCount = 1,
+            bool isPro = false)
         {
             InitializeComponent();
             _sourceImagePath = sourceImagePath;
+            _selectedEditableCount = selectedEditableCount;
+            _isPro = isPro;
             TxtFileName.Text = fileName;
 
             _workingSettings = existingSettings != null
@@ -36,6 +49,15 @@ namespace LensDrop.Views
                     PresetName = existingSettings.PresetName
                 }
                 : new PhotoEditSettings();
+
+            if (_selectedEditableCount > 1)
+            {
+                BtnApplyAllSelected.Visibility = Visibility.Visible;
+                bool overFreeLimit = !_isPro && _selectedEditableCount > FreeMaxBatchEditFiles;
+                BtnApplyAllSelected.Content = overFreeLimit
+                    ? $"{LanguageManager.Get("BtnApplyAllSelected")} ({_selectedEditableCount} • PRO)"
+                    : $"{LanguageManager.Get("BtnApplyAllSelected")} ({_selectedEditableCount})";
+            }
 
             SyncSlidersFromSettings();
             _isInitializing = false;
@@ -172,6 +194,39 @@ namespace LensDrop.Views
             RefreshPreview();
         }
 
+        private void BtnApplyAll_Click(object sender, RoutedEventArgs e)
+        {
+            if (!_isPro && _selectedEditableCount > FreeMaxBatchEditFiles)
+            {
+                MessageBox.Show(
+                    LanguageManager.Get("DlgBatchEditLimitMsg", FreeMaxBatchEditFiles),
+                    LanguageManager.Get("DlgBatchEditLimitTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            if (_workingSettings.RotationDegrees != 0 || _workingSettings.FlipHorizontal)
+            {
+                var askOrientation = MessageBox.Show(
+                    LanguageManager.Get("DlgBatchOrientationMsg", _selectedEditableCount),
+                    LanguageManager.Get("BtnApplyAllSelected"),
+                    MessageBoxButton.YesNoCancel,
+                    MessageBoxImage.Question);
+
+                if (askOrientation == MessageBoxResult.Cancel) return;
+                IncludeOrientationOnBatch = (askOrientation == MessageBoxResult.Yes);
+            }
+            else
+            {
+                IncludeOrientationOnBatch = false;
+            }
+
+            ApplyToAllRequested = true;
+            DialogResult = true;
+            Close();
+        }
+
         private void BtnCancel_Click(object sender, RoutedEventArgs e)
         {
             DialogResult = false;
@@ -180,6 +235,7 @@ namespace LensDrop.Views
 
         private void BtnSave_Click(object sender, RoutedEventArgs e)
         {
+            ApplyToAllRequested = false;
             DialogResult = true;
             Close();
         }

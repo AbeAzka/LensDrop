@@ -9,7 +9,9 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -23,6 +25,7 @@ namespace LensDrop
 {
     public class AppUserPreferences
     {
+
         public bool AutoLoginGoogle { get; set; } = true;
         public string OutputDirectory { get; set; } = string.Empty;
         public string DriveRootFolder { get; set; } = "LensDrop_Backup";
@@ -30,8 +33,9 @@ namespace LensDrop
         public bool GroupDate { get; set; } = true;
         public bool GroupModel { get; set; } = false;
         public bool RenameTimestamp { get; set; } = false;
+        public bool IsProUnlocked { get; set; } = false;
 
-        // Pengaturan Aplikasi v0.2
+        // Pengaturan Aplikasi v0.3
         public bool DefaultUploadToDrive { get; set; } = true;
         public bool IncludeSubfoldersOnFolderImport { get; set; } = true;
         public bool CopyLocalFolderFiles { get; set; } = true;
@@ -47,11 +51,14 @@ namespace LensDrop
         private readonly MediaSorterService _sorterService = new();
         private readonly GoogleDriveSyncService _driveService = new();
         private readonly PhotoEditorService _photoEditorService = new();
+        public string AppVersionBadge { get; }
 
         private readonly ObservableCollection<CameraMediaItem> _mediaItems = new();
         private ICollectionView? _mediaView;
         private AppUserPreferences _prefs = new();
         private bool _isUiReady = false;
+        private string? _lastDriveSortedFolderId;
+        private CancellationTokenSource? _transferCts;
 
         private const int WM_DEVICECHANGE = 0x0219;
         private const int DBT_DEVICEARRIVAL = 0x8000;
@@ -64,7 +71,14 @@ namespace LensDrop
 
         public MainWindow()
         {
+            var version = Assembly.GetExecutingAssembly().GetName().Version;
+            // Format menjadi "STUDIO v0.3.1" (Major.Minor.Build)
+            AppVersionBadge = version != null
+                ? $"STUDIO v{version.Major}.{version.Minor}.{version.Build}"
+                : "STUDIO v0.3";
+
             InitializeComponent();
+            DataContext = this; // Pastikan DataContext mengarah ke class ini (atau masukkan properti ke ViewModel)
             LoadPreferences();
 
             _mediaView = CollectionViewSource.GetDefaultView(_mediaItems);
@@ -446,7 +460,7 @@ namespace LensDrop
             CmbCameras.SelectedItem = wifiCam;
         }
 
-        // ==================== PHOTO EDITOR INTEGRATION ====================
+        // ==================== PHOTO EDITOR & BATCH EDIT INTEGRATION ====================
 
         private async Task OpenPhotoEditorForItemAsync(CameraMediaItem item)
         {
@@ -476,25 +490,66 @@ namespace LensDrop
                     JpegQuality = Math.Clamp(_prefs.DefaultJpegQuality, 70, 100)
                 };
 
-                var editorWin = new PhotoEditorWindow(item.FileName, item.LocalCachedPath, initialSettings)
+                int selectedEditableCount = _mediaItems.Count(x => x.IsSelected && x.IsEditableImage);
+
+                var editorWin = new PhotoEditorWindow(
+                    item.FileName,
+                    item.LocalCachedPath,
+                    initialSettings,
+                    selectedEditableCount,
+                    _prefs.IsProUnlocked)
                 {
                     Owner = this
                 };
 
                 if (editorWin.ShowDialog() == true)
                 {
-                    item.EditSettings = editorWin.ResultSettings;
-                    item.IsSelected = true;
-                    _mediaView?.Refresh();
-                    TxtLog.Text = item.HasPendingEdits
-                        ? LanguageManager.Get("LogEditApplied", item.FileName, item.EditSettings.PresetName)
-                        : LanguageManager.Get("LogEditReverted", item.FileName);
+                    if (editorWin.ApplyToAllRequested)
+                    {
+                        ApplyBatchEditToSelected(editorWin.ResultSettings, editorWin.IncludeOrientationOnBatch);
+                    }
+                    else
+                    {
+                        item.EditSettings = editorWin.ResultSettings;
+                        item.IsSelected = true;
+                        _mediaView?.Refresh();
+                        UpdateSummaryStats();
+                        TxtLog.Text = item.HasPendingEdits
+                            ? LanguageManager.Get("LogEditApplied", item.FileName, item.EditSettings.PresetName)
+                            : LanguageManager.Get("LogEditReverted", item.FileName);
+                    }
                 }
             }
             catch (Exception ex)
             {
                 MessageBox.Show($"{LanguageManager.Get("DlgPreviewError", ex.Message)}", LanguageManager.Get("EditorHeaderBadge"), MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private void ApplyBatchEditToSelected(PhotoEditSettings sourceSettings, bool includeOrientation)
+        {
+            var targetPhotos = _mediaItems
+                .Where(x => x.IsSelected && x.IsEditableImage)
+                .ToList();
+
+            if (!_prefs.IsProUnlocked && targetPhotos.Count > PhotoEditorWindow.FreeMaxBatchEditFiles)
+            {
+                MessageBox.Show(
+                    LanguageManager.Get("DlgBatchEditLimitMsg", PhotoEditorWindow.FreeMaxBatchEditFiles),
+                    LanguageManager.Get("DlgBatchEditLimitTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            foreach (var photo in targetPhotos)
+            {
+                photo.EditSettings = sourceSettings.CopyToTarget(photo.EditSettings, includeOrientation);
+            }
+
+            _mediaView?.Refresh();
+            UpdateSummaryStats();
+            TxtLog.Text = LanguageManager.Get("LogBatchEditApplied", targetPhotos.Count);
         }
 
         private async void BtnEditSelectedPhoto_Click(object sender, RoutedEventArgs e)
@@ -681,6 +736,42 @@ namespace LensDrop
             feedbackWin.ShowDialog();
         }
 
+        // ==================== DRIVE QR & SHARE LINK ====================
+
+        private async Task ShowDriveQrCodeAsync(string folderId)
+        {
+            try
+            {
+                TxtLog.Text = LanguageManager.Get("StatusGeneratingDriveLink");
+                string shareUrl = await _driveService.MakeFolderShareableAndGetLinkAsync(folderId);
+                Clipboard.SetText(shareUrl);
+
+                var qrWin = new DriveQrWindow(shareUrl) { Owner = this };
+                qrWin.ShowDialog();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    LanguageManager.Get("DlgDriveLinkFailed", ex.Message),
+                    LanguageManager.Get("DlgDriveQrTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+
+        private async void BtnShowDriveQr_Click(object sender, RoutedEventArgs e)
+        {
+            if (!string.IsNullOrWhiteSpace(_lastDriveSortedFolderId))
+            {
+                await ShowDriveQrCodeAsync(_lastDriveSortedFolderId);
+            }
+        }
+
+        private void BtnCancelProcess_Click(object sender, RoutedEventArgs e)
+        {
+            _transferCts?.Cancel();
+        }
+
         // ==================== EXPORT, EDIT & UPLOAD PIPELINE ====================
 
         private async void BtnStartProcess_Click(object sender, RoutedEventArgs e)
@@ -701,6 +792,18 @@ namespace LensDrop
                 MessageBox.Show(
                     LanguageManager.Get("DlgNoFilesMsg"),
                     LanguageManager.Get("DlgNoFilesTitle"),
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Information);
+                return;
+            }
+
+            // Validasi Batch Edit (maks 10 foto untuk Basic; unlimited untuk Pro)
+            int editedCount = selectedItems.Count(x => x.HasPendingEdits && x.EditSettings != null);
+            if (!_prefs.IsProUnlocked && editedCount > PhotoEditorWindow.FreeMaxBatchEditFiles)
+            {
+                MessageBox.Show(
+                    LanguageManager.Get("DlgBatchEditLimitMsg", PhotoEditorWindow.FreeMaxBatchEditFiles),
+                    LanguageManager.Get("DlgBatchEditLimitTitle"),
                     MessageBoxButton.OK,
                     MessageBoxImage.Information);
                 return;
@@ -738,6 +841,17 @@ namespace LensDrop
             BtnStartProcess.IsEnabled = false;
             BtnRefreshCameras.IsEnabled = false;
             BtnSelectSourceFolder.IsEnabled = false;
+            BtnCancelProcess.Visibility = Visibility.Visible;
+            BtnShowDriveQr.Visibility = Visibility.Collapsed;
+            _lastDriveSortedFolderId = null;
+
+            _transferCts = new CancellationTokenSource();
+            var token = _transferCts.Token;
+
+            string sessionSig = TransferSessionManager.BuildSessionSignature(
+                selectedItems.Select(x => $"{x.RemotePath}|{x.FileName}|{x.FileSizeBytes}")
+            );
+            var completedKeys = TransferSessionManager.GetCompletedIdsForSession(sessionSig);
 
             string stagingDir = Path.Combine(Path.GetTempPath(), "LensDrop_Staging");
             Directory.CreateDirectory(stagingDir);
@@ -753,93 +867,148 @@ namespace LensDrop
 
             int total = selectedItems.Count;
             int completed = 0;
+            bool anyError = false;
 
-            foreach (var item in selectedItems)
+            try
             {
-                try
+                foreach (var item in selectedItems)
                 {
-                    item.StatusCategory = "Processing";
-                    item.Status = isLocalFolderMode
-                        ? LanguageManager.Get("StatusPreparingLocal")
-                        : LanguageManager.Get("StatusDownloadingCam");
-                    TxtLog.Text = LanguageManager.Get("LogProcessingItem", completed + 1, total, item.FileName);
-
-                    string workingFile;
-                    if (!string.IsNullOrWhiteSpace(item.LocalCachedPath) && File.Exists(item.LocalCachedPath))
+                    if (token.IsCancellationRequested)
                     {
-                        workingFile = Path.Combine(stagingDir, item.FileName);
-                        File.Copy(item.LocalCachedPath, workingFile, overwrite: true);
-                    }
-                    else
-                    {
-                        workingFile = await activeSource.DownloadFileAsync(item, stagingDir);
+                        TxtLog.Text = LanguageManager.Get("LogTransferCancelled", completed, total);
+                        break;
                     }
 
-                    if (item.HasPendingEdits && item.EditSettings != null)
-                    {
-                        item.Status = LanguageManager.Get("StatusApplyingEdits");
-                        TxtLog.Text = LanguageManager.Get("LogRenderingEdits", completed + 1, total, item.FileName);
-                        string editedTemp = Path.Combine(stagingDir, $"edited_{item.FileName}");
-                        await Task.Run(() => _photoEditorService.ApplyEditsToFile(workingFile, editedTemp, item.EditSettings));
-                        File.Copy(editedTemp, workingFile, overwrite: true);
-                        File.Delete(editedTemp);
-                    }
+                    string itemKey = $"{item.RemotePath}|{item.FileName}|{item.FileSizeBytes}";
 
-                    item.Status = LanguageManager.Get("StatusSortingLocal");
-                    var sortResult = _sorterService.SortFile(
-                        workingFile,
-                        baseOutputDir,
-                        item.MediaType,
-                        separateType,
-                        groupDate,
-                        groupModel,
-                        customEventFolder,
-                        renamePrefix
-                    );
-
-                    if (isLocalFolderMode && !_prefs.CopyLocalFolderFiles && File.Exists(item.RemotePath) &&
-                        !string.Equals(item.RemotePath, sortResult.LocalSortedPath, StringComparison.OrdinalIgnoreCase))
+                    // Auto-resume: lewati item yang sudah selesai dari sesi sebelumnya
+                    if (completedKeys.Contains(itemKey))
                     {
-                        try { File.Delete(item.RemotePath); } catch { }
-                    }
-
-                    if (uploadToDrive && _driveService.IsAuthenticated)
-                    {
-                        item.Status = LanguageManager.Get("StatusUploadingDrive");
-                        string driveFolderId = await _driveService.EnsureFolderHierarchyAsync(driveRootFolder, sortResult.RelativeFolderHierarchy);
-                        await _driveService.UploadFileAsync(sortResult.LocalSortedPath, driveFolderId, pct =>
-                        {
-                            Dispatcher.Invoke(() =>
-                            {
-                                item.Status = LanguageManager.Get("StatusUploadingDrivePct", pct);
-                                TxtLog.Text = LanguageManager.Get("LogUploadingItem", completed + 1, total, item.FileName, pct);
-                            });
-                        });
-                        item.Status = LanguageManager.Get("StatusDoneSynced");
-                    }
-                    else
-                    {
+                        item.StatusCategory = "Done";
                         item.Status = LanguageManager.Get("StatusDoneLocal");
+                        completed++;
+                        double resumePct = (completed * 100.0) / total;
+                        ProgressTotal.Value = resumePct;
+                        TxtProgressPercent.Text = $"{resumePct:F0}%";
+                        continue;
                     }
 
-                    item.StatusCategory = "Done";
+                    try
+                    {
+                        item.StatusCategory = "Processing";
+                        item.Status = isLocalFolderMode
+                            ? LanguageManager.Get("StatusPreparingLocal")
+                            : LanguageManager.Get("StatusDownloadingCam");
+                        TxtLog.Text = LanguageManager.Get("LogProcessingItem", completed + 1, total, item.FileName);
+
+                        string workingFile;
+                        if (!string.IsNullOrWhiteSpace(item.LocalCachedPath) && File.Exists(item.LocalCachedPath))
+                        {
+                            workingFile = Path.Combine(stagingDir, item.FileName);
+                            File.Copy(item.LocalCachedPath, workingFile, overwrite: true);
+                        }
+                        else
+                        {
+                            workingFile = await activeSource.DownloadFileAsync(item, stagingDir);
+                        }
+
+                        if (item.HasPendingEdits && item.EditSettings != null)
+                        {
+                            item.Status = LanguageManager.Get("StatusApplyingEdits");
+                            TxtLog.Text = LanguageManager.Get("LogRenderingEdits", completed + 1, total, item.FileName);
+                            string editedTemp = Path.Combine(stagingDir, $"edited_{item.FileName}");
+                            await Task.Run(() => _photoEditorService.ApplyEditsToFile(workingFile, editedTemp, item.EditSettings), token);
+                            File.Copy(editedTemp, workingFile, overwrite: true);
+                            File.Delete(editedTemp);
+                        }
+
+                        item.Status = LanguageManager.Get("StatusSortingLocal");
+                        var sortResult = _sorterService.SortFile(
+                            workingFile,
+                            baseOutputDir,
+                            item.MediaType,
+                            separateType,
+                            groupDate,
+                            groupModel,
+                            customEventFolder,
+                            renamePrefix
+                        );
+
+                        if (isLocalFolderMode && !_prefs.CopyLocalFolderFiles && File.Exists(item.RemotePath) &&
+                            !string.Equals(item.RemotePath, sortResult.LocalSortedPath, StringComparison.OrdinalIgnoreCase))
+                        {
+                            try { File.Delete(item.RemotePath); } catch { }
+                        }
+
+                        if (uploadToDrive && _driveService.IsAuthenticated)
+                        {
+                            item.Status = LanguageManager.Get("StatusUploadingDrive");
+                            string driveFolderId = await _driveService.EnsureFolderHierarchyAsync(driveRootFolder, sortResult.RelativeFolderHierarchy);
+                            _lastDriveSortedFolderId = driveFolderId;
+                            await _driveService.UploadFileAsync(sortResult.LocalSortedPath, driveFolderId, pct =>
+                            {
+                                Dispatcher.Invoke(() =>
+                                {
+                                    item.Status = LanguageManager.Get("StatusUploadingDrivePct", pct);
+                                    TxtLog.Text = LanguageManager.Get("LogUploadingItem", completed + 1, total, item.FileName, pct);
+                                });
+                            });
+                            item.Status = LanguageManager.Get("StatusDoneSynced");
+                        }
+                        else
+                        {
+                            item.Status = LanguageManager.Get("StatusDoneLocal");
+                        }
+
+                        item.StatusCategory = "Done";
+                        TransferSessionManager.MarkItemCompleted(sessionSig, itemKey);
+                    }
+                    catch (Exception ex)
+                    {
+                        anyError = true;
+                        item.StatusCategory = "Error";
+                        item.Status = LanguageManager.Get("StatusFailedFormat", ex.Message);
+                    }
+
+                    completed++;
+                    double overallPct = (completed * 100.0) / total;
+                    ProgressTotal.Value = overallPct;
+                    TxtProgressPercent.Text = $"{overallPct:F0}%";
                 }
-                catch (Exception ex)
+
+                if (!token.IsCancellationRequested && !anyError && completed == total)
                 {
-                    item.StatusCategory = "Error";
-                    item.Status = LanguageManager.Get("StatusFailedFormat", ex.Message);
+                    TransferSessionManager.ClearSession();
+                    TxtLog.Text = LanguageManager.Get("LogBatchFinished", completed, total, baseOutputDir);
                 }
 
-                completed++;
-                double overallPct = (completed * 100.0) / total;
-                ProgressTotal.Value = overallPct;
-                TxtProgressPercent.Text = $"{overallPct:F0}%";
-            }
+                if (!string.IsNullOrWhiteSpace(_lastDriveSortedFolderId))
+                {
+                    BtnShowDriveQr.Visibility = Visibility.Visible;
+                    if (!token.IsCancellationRequested)
+                    {
+                        var askQr = MessageBox.Show(
+                            LanguageManager.Get("DlgDriveUploadDoneMsg", completed),
+                            LanguageManager.Get("DlgDriveUploadDoneTitle"),
+                            MessageBoxButton.YesNo,
+                            MessageBoxImage.Information);
 
-            TxtLog.Text = LanguageManager.Get("LogBatchFinished", completed, total, baseOutputDir);
-            BtnStartProcess.IsEnabled = true;
-            BtnRefreshCameras.IsEnabled = true;
-            BtnSelectSourceFolder.IsEnabled = true;
+                        if (askQr == MessageBoxResult.Yes)
+                        {
+                            await ShowDriveQrCodeAsync(_lastDriveSortedFolderId);
+                        }
+                    }
+                }
+            }
+            finally
+            {
+                _transferCts?.Dispose();
+                _transferCts = null;
+                BtnCancelProcess.Visibility = Visibility.Collapsed;
+                BtnStartProcess.IsEnabled = true;
+                BtnRefreshCameras.IsEnabled = true;
+                BtnSelectSourceFolder.IsEnabled = true;
+            }
         }
 
         private async void BtnBrowseDriveFolder_Click(object sender, RoutedEventArgs e)

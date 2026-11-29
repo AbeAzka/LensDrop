@@ -1,5 +1,5 @@
 #define MyAppName "LensDrop Studio"
-#define MyAppVersion "0.3.0"
+#define MyAppVersion "0.3.1"
 #define MyAppPublisher "Indodev Studio"
 #define MyAppURL "https://www.indodevstudio.my.id"
 #define MyAppExeName "LensDrop.exe"

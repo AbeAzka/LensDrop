@@ -1,4 +1,4 @@
-﻿<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
@@ -152,7 +152,7 @@
     <sys:String x:Key="SettingsLblDefaultQuality">Kualitas Default Export JPEG:</sys:String>
     <sys:String x:Key="BtnClearCache">Bersihkan Cache Pratinjau</sys:String>
     <sys:String x:Key="BtnResetDefaults">Reset Pengaturan Default</sys:String>
-    <sys:String x:Key="SettingsFooterVersion">LensDrop Studio v0.2.0 • Dikembangkan oleh Indodev Studio</sys:String>
+    <sys:String x:Key="SettingsFooterVersion">LensDrop Studio v0.3.0 • Dikembangkan oleh Indodev Studio</sys:String>
     <sys:String x:Key="BtnSaveSettings">Simpan Pengaturan</sys:String>
     <sys:String x:Key="DlgCacheClearedTitle">Bersihkan Cache</sys:String>
     <sys:String x:Key="DlgCacheClearedMsg">Cache pratinjau &amp; staging sementara berhasil dibersihkan.</sys:String>
@@ -179,7 +179,7 @@
     <!-- FeedbackWindow -->
     <sys:String x:Key="FeedbackWindowTitle">Kirim Feedback — LensDrop Studio</sys:String>
     <sys:String x:Key="FeedbackHeaderTitle">Kirim Masukan &amp; Laporan Bug</sys:String>
-    <sys:String x:Key="FeedbackHeaderSubtitle">Bantu Indodev Studio meningkatkan LensDrop v0.2 dengan saran atau laporan kendala Anda.</sys:String>
+    <sys:String x:Key="FeedbackHeaderSubtitle">Bantu Indodev Studio meningkatkan LensDrop v0.3 dengan saran atau laporan kendala Anda.</sys:String>
     <sys:String x:Key="FeedbackLblCategory">Kategori Feedback</sys:String>
     <sys:String x:Key="FeedbackCatFeature">Saran Fitur Baru</sys:String>
     <sys:String x:Key="FeedbackCatBug">Laporan Bug / Error</sys:String>
@@ -188,7 +188,7 @@
     <sys:String x:Key="FeedbackCatOther">Lainnya</sys:String>
     <sys:String x:Key="FeedbackLblContact">Nama / Email Anda (Opsional)</sys:String>
     <sys:String x:Key="FeedbackLblMessage">Detail Pesan</sys:String>
-    <sys:String x:Key="FeedbackChkDiag">Sertakan info versi aplikasi (v0.2.0) &amp; OS Windows untuk diagnostik</sys:String>
+    <sys:String x:Key="FeedbackChkDiag">Sertakan info versi aplikasi (v0.3.0) &amp; OS Windows untuk diagnostik</sys:String>
     <sys:String x:Key="BtnOpenWebContact">Buka Halaman Kontak Web</sys:String>
     <sys:String x:Key="BtnSendFeedback">Kirim Feedback</sys:String>
     <sys:String x:Key="BtnSendingFeedback">Mengirim...</sys:String>
@@ -216,4 +216,22 @@
 	<sys:String x:Key="ItemBadgeRawVideo">RAW/Video</sys:String>
 	<sys:String x:Key="FeedbackCategoryGeneral">Umum</sys:String>
 	<sys:String x:Key="FeedbackDiagNotIncluded">Tidak disertakan</sys:String>
+
+    <!-- Batch Edit, Auto-Resume & Drive Share QR -->
+    <sys:String x:Key="BtnApplyAllSelected">Terapkan ke Semua Terpilih</sys:String>
+    <sys:String x:Key="DlgBatchEditLimitTitle">Batas Batch Edit (Basic)</sys:String>
+    <sys:String x:Key="DlgBatchEditLimitMsg">LensDrop Studio Basic mendukung batch edit maksimal {0} foto sekaligus. Upgrade ke LensDrop Pro untuk batch edit tanpa batas.</sys:String>
+    <sys:String x:Key="DlgBatchOrientationMsg">Terapkan juga rotasi &amp; flip orientasi ke semua {0} foto terpilih?&#x0a;&#x0a;• Ya: Terapkan warna, preset, rotasi &amp; flip&#x0a;• Tidak: Terapkan warna &amp; preset saja (pertahankan orientasi masing-masing foto)</sys:String>
+    <sys:String x:Key="LogBatchEditApplied">Edit diterapkan ke {0} foto terpilih.</sys:String>
+    <sys:String x:Key="LogTransferCancelled">Transfer dijeda/dibatalkan ({0} dari {1} selesai). Progres disimpan untuk auto-resume.</sys:String>
+    <sys:String x:Key="StatusGeneratingDriveLink">Membuat tautan berbagi Google Drive...</sys:String>
+    <sys:String x:Key="DlgDriveLinkFailed">Gagal membuat tautan berbagi Google Drive: {0}</sys:String>
+    <sys:String x:Key="DlgDriveUploadDoneTitle">Upload Google Drive Selesai</sys:String>
+    <sys:String x:Key="DlgDriveUploadDoneMsg">{0} file berhasil diunggah ke Google Drive. Ingin menampilkan QR Code &amp; tautan berbagi sekarang?</sys:String>
+    <sys:String x:Key="TipShowDriveQr">Tampilkan QR Code &amp; link berbagi folder Google Drive hasil upload</sys:String>
+    <sys:String x:Key="DlgDriveQrTitle">Bagikan Folder Google Drive (QR)</sys:String>
+    <sys:String x:Key="DlgDriveQrHint">Scan QR code ini atau salin tautan agar siapa saja dapat melihat dan mengunduh media hasil upload.</sys:String>
+    <sys:String x:Key="BtnCopyLink">Salin Link</sys:String>
+    <sys:String x:Key="BtnOpenBrowser">Buka di Browser</sys:String>
+    <sys:String x:Key="ToastDriveLinkCopied">Tautan berbagi Google Drive disalin ke clipboard!</sys:String>
 </ResourceDictionary>

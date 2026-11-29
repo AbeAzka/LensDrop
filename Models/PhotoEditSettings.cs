@@ -16,5 +16,19 @@ namespace LensDrop.Models
             System.Math.Abs(Brightness) > 0.001 ||
             System.Math.Abs(Contrast - 1.0) > 0.001 ||
             System.Math.Abs(Saturation - 1.0) > 0.001;
+
+        public PhotoEditSettings CopyToTarget(PhotoEditSettings? targetExisting, bool includeOrientation)
+        {
+            return new PhotoEditSettings
+            {
+                RotationDegrees = includeOrientation ? RotationDegrees : (targetExisting?.RotationDegrees ?? 0),
+                FlipHorizontal = includeOrientation ? FlipHorizontal : (targetExisting?.FlipHorizontal ?? false),
+                Brightness = Brightness,
+                Contrast = Contrast,
+                Saturation = Saturation,
+                JpegQuality = JpegQuality,
+                PresetName = PresetName
+            };
+        }
     }
 }

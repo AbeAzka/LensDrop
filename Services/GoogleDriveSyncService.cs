@@ -176,7 +176,7 @@ namespace LensDrop.Services
             var initializer = new BaseClientService.Initializer
             {
                 HttpClientInitializer = credential,
-                ApplicationName = "LensDrop Studio v0.2 by Indodev Studio"
+                ApplicationName = "LensDrop Studio v0.3 by Indodev Studio"
             };
 
             _driveService = new DriveService(initializer);
@@ -347,6 +347,33 @@ namespace LensDrop.Services
                 Name = created.Name,
                 DisplayPath = created.Name
             };
+        }
+   
+        public async Task<string> MakeFolderShareableAndGetLinkAsync(string folderId)
+        {
+            if (_driveService == null) throw new InvalidOperationException("Belum login Google Drive.");
+
+            try
+            {
+                var permission = new Google.Apis.Drive.v3.Data.Permission
+                {
+                    Type = "anyone",
+                    Role = "reader"
+                };
+                await _driveService.Permissions.Create(permission, folderId).ExecuteAsync();
+            }
+            catch
+            {
+                // Permission might already exist or inherited; continue fetching webViewLink
+            }
+
+            var getReq = _driveService.Files.Get(folderId);
+            getReq.Fields = "id, webViewLink";
+            var file = await getReq.ExecuteAsync();
+
+            return !string.IsNullOrWhiteSpace(file.WebViewLink)
+                ? file.WebViewLink
+                : $"https://drive.google.com/drive/folders/{folderId}";
         }
     }
 }

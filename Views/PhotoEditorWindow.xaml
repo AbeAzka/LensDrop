@@ -121,6 +121,7 @@
                 <TextBlock x:Name="TxtTransformInfo" Text="Rotation: 0° | Flip: No" FontSize="12" Foreground="#94A3B8" VerticalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                     <Button Content="{DynamicResource BtnCancel}" Padding="16,8" Margin="0,0,10,0" Background="#334155" Foreground="White" BorderThickness="0" Cursor="Hand" Click="BtnCancel_Click"/>
+                    <Button x:Name="BtnApplyAllSelected" Content="{DynamicResource BtnApplyAllSelected}" Padding="16,8" Margin="0,0,10,0" Background="#0EA5E9" Foreground="White" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" Visibility="Collapsed" Click="BtnApplyAll_Click"/>
                     <Button Content="{DynamicResource BtnApplyEdits}" Padding="18,8" Background="#2563EB" Foreground="White" FontWeight="SemiBold" BorderThickness="0" Cursor="Hand" Click="BtnSave_Click"/>
                 </StackPanel>
             </Grid>
